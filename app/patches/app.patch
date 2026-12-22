@@ -1,0 +1,464 @@
+diff --git a/app/Package.swift b/app/Package.swift
+index 38cd4a1..97e4d03 100644
+--- a/app/Package.swift
++++ b/app/Package.swift
+@@ -9,2 +9,3 @@ let package = Package(
+         .executable(name: "ducky-agent-hook", targets: ["AgentHook"]),
++        .executable(name: "ducky-selftest", targets: ["SelfTest"]),
+         .library(name: "DuckyCore", targets: ["DuckyCore"]),
+@@ -12,5 +13,7 @@ let package = Package(
+     targets: [
+-        .target(name: "DuckyCore", linkerSettings: [.linkedFramework("IOKit")]),
++        .target(name: "CZstd", exclude: ["LICENSE"]),
++        .target(name: "DuckyCore", dependencies: ["CZstd"], linkerSettings: [.linkedFramework("IOKit"), .linkedLibrary("sqlite3")]),
+         .executableTarget(name: "DuckyRGB", dependencies: ["DuckyCore"]),
+         .executableTarget(name: "AgentHook", dependencies: ["DuckyCore"]),
++        .executableTarget(name: "SelfTest", dependencies: ["DuckyCore"]),
+         .testTarget(name: "DuckyCoreTests", dependencies: ["DuckyCore"]),
+diff --git a/app/Sources/AgentHook/main.swift b/app/Sources/AgentHook/main.swift
+index 99af905..0b96c9b 100644
+--- a/app/Sources/AgentHook/main.swift
++++ b/app/Sources/AgentHook/main.swift
+@@ -1,3 +1,4 @@
+ // ducky-agent-hook: Claude Code runs it on each hook event (see HookInstaller). It updates the session's file for
+-// Ducky RGB's agent indicators. It never fails and prints nothing, so it can never disturb Claude.
++// Ducky RGB's agent indicators. It never fails. Codex, Antigravity and Vibe
++// run it too. It prints only the neutral reply an assistant requires.
+ import Darwin
+@@ -22,9 +23,53 @@ func agentProcess() -> (pid: Int32, tty: String?) {
+ 
+-let source = CommandLine.arguments.dropFirst().first ?? "claude"
++/// `ducky-agent-hook alert --color ff0000 --pattern sos --repeats 3 --zone all --speed 1`, or
++/// `ducky-agent-hook alert --assistant claude --event done`.
++func postAlert(_ arguments: [String]) -> Never {
++    func fail(_ message: String) -> Never {
++        FileHandle.standardError.write(Data((message + "\n").utf8))
++        exit(2)
++    }
++    var options: [String: String] = [:]
++    var index = 0
++    while index < arguments.count {
++        guard arguments[index].hasPrefix("--"), index + 1 < arguments.count else {
++            fail("Usage : ducky-notify --color ff0000 [--color2 ffffff] [--pattern \(AlertPattern.allCases.map(\.rawValue).joined(separator: "|"))]"
++                + " [--repeats 1-10] [--speed 0.5-1.5] [--zone \(AlertZone.allCases.map(\.rawValue).joined(separator: "|"))]\n"
++                + "   ou : ducky-notify --assistant \(AssistantKind.allCases.map(\.rawValue).joined(separator: "|")) --event done|attention|error")
++        }
++        options[String(arguments[index].dropFirst(2))] = arguments[index + 1]
++        index += 2
++    }
++    var external = ExternalEvent()
++    if let name = options["assistant"] {
++        guard let kind = AssistantKind(rawValue: name) else { fail("Assistant inconnu : \(name)") }
++        guard let event = AssistantEvent(rawValue: options["event"] ?? "done") else { fail("Événement inconnu") }
++        external.assistant = kind
++        external.event = event
++    } else {
++        guard let color = RGB(hex: options["color"] ?? "ffffff") else { fail("Couleur invalide (attendu rrggbb)") }
++        guard let second = RGB(hex: options["color2"] ?? "ffffff") else { fail("Couleur invalide (attendu rrggbb)") }
++        guard let pattern = AlertPattern(rawValue: options["pattern"] ?? "doubleBlink") else { fail("Motif inconnu") }
++        guard let zone = AlertZone(rawValue: options["zone"] ?? "all") else { fail("Zone inconnue") }
++        external.style = AlertStyle(pattern: pattern, color: color, secondary: second, repeats: Int(options["repeats"] ?? "2") ?? 2,
++                                    speed: Double(options["speed"] ?? "1") ?? 1, zone: zone)
++    }
++    do { try AlertInbox.standard().post(external) } catch { fail("Impossible d'envoyer : \(error.localizedDescription)") }
++    exit(0)
++}
++
++let arguments = Array(CommandLine.arguments.dropFirst())
++if arguments.first == "alert" { postAlert(Array(arguments.dropFirst())) }
++
++guard let kind = AssistantKind(rawValue: arguments.first ?? "claude") else { exit(0) }
+ let input = FileHandle.standardInput.readDataToEndOfFile()
+-guard source == "claude", let event = try? JSONDecoder().decode(HookEvent.self, from: input), !event.sessionID.isEmpty else { exit(0) }
+-let process = agentProcess()
+-let id = AgentSession.id(sessionID: event.sessionID)
+-try? AgentStore.standard().update(id: id) { existing in
+-    AgentTransition.apply(event, to: existing, pid: process.pid, tty: process.tty, now: Date())
++let payload = (try? JSONSerialization.jsonObject(with: input)) as? [String: Any] ?? [:]
++if let reply = HookMapper.reply(for: kind, payload: payload) { print(reply) }
++if !payload.isEmpty, let event = HookMapper.event(for: kind, payload: payload) {
++    try? AlertInbox.standard().post(ExternalEvent(assistant: kind, event: event))
++}
++if kind == .claude, let event = try? JSONDecoder().decode(HookEvent.self, from: input), !event.sessionID.isEmpty {
++    let process = agentProcess()
++    try? AgentStore.standard().update(id: AgentSession.id(sessionID: event.sessionID)) { existing in
++        AgentTransition.apply(event, to: existing, pid: process.pid, tty: process.tty, now: Date())
++    }
+ }
+diff --git a/app/Sources/DuckyCore/AudioMode.swift b/app/Sources/DuckyCore/AudioMode.swift
+index f96c164..039e2cd 100644
+--- a/app/Sources/DuckyCore/AudioMode.swift
++++ b/app/Sources/DuckyCore/AudioMode.swift
+@@ -19,2 +19,3 @@ public final class AudioMode {
+         static let palette = "audioMode.palette"
++        static let style = "audioMode.style"
+     }
+@@ -28,3 +29,8 @@ public final class AudioMode {
+ 
++    public var style: MusicStyle {
++        didSet { defaults.set(style.rawValue, forKey: Keys.style) }
++    }
++
+     private let controller: LightingController
++    private let output: LiveOutput
+     private let makeCapture: () -> AudioCapture
+@@ -39,4 +45,5 @@ public final class AudioMode {
+     public init(controller: LightingController, makeCapture: @escaping () -> AudioCapture, defaults: UserDefaults = .standard,
+-                silenceDelay: TimeInterval = 3, autoTick: Bool = true) {
++                silenceDelay: TimeInterval = 3, autoTick: Bool = true, output: LiveOutput? = nil) {
+         self.controller = controller
++        self.output = output ?? controller
+         self.makeCapture = makeCapture
+@@ -46,2 +53,3 @@ public final class AudioMode {
+         palette = defaults.string(forKey: Keys.palette).flatMap(EqualiserPalette.init(rawValue:)) ?? .ocean
++        style = defaults.string(forKey: Keys.style).flatMap(MusicStyle.init(rawValue:)) ?? .equaliser
+     }
+@@ -66,3 +74,3 @@ public final class AudioMode {
+         if paused {
+-            controller.endLiveFrames()
++            output.endLiveFrames()
+             status = .paused
+@@ -76,3 +84,3 @@ public final class AudioMode {
+         stopCapture()
+-        controller.endLiveFrames()
++        output.endLiveFrames()
+     }
+@@ -114,3 +122,3 @@ public final class AudioMode {
+         stopCapture()
+-        controller.endLiveFrames()
++        output.endLiveFrames()
+         isArmed = false
+@@ -121,3 +129,3 @@ public final class AudioMode {
+         stopCapture()
+-        controller.endLiveFrames()
++        output.endLiveFrames()
+         isArmed = false
+@@ -155,3 +163,3 @@ public final class AudioMode {
+             if now.timeIntervalSince(since) >= silenceDelay {
+-                controller.endLiveFrames()
++                output.endLiveFrames()
+                 status = .listening
+@@ -164,3 +172,3 @@ public final class AudioMode {
+         }
+-        controller.showLiveFrame(EqualiserRenderer.frame(levels: spectrum.levels, palette: palette))
++        output.showLiveFrame(MusicRenderer.frame(levels: spectrum.levels, palette: palette, style: style))
+     }
+diff --git a/app/Sources/DuckyCore/Equaliser.swift b/app/Sources/DuckyCore/Equaliser.swift
+index f4fac20..22bfd78 100644
+--- a/app/Sources/DuckyCore/Equaliser.swift
++++ b/app/Sources/DuckyCore/Equaliser.swift
+@@ -1 +1,3 @@
++import Foundation
++
+ /// Equaliser colour palettes validated on the keyboard: colours by bar height, top row first.
+@@ -41 +43,44 @@ public enum EqualiserRenderer {
+ }
++
++/// How the music shows on the keyboard.
++public enum MusicStyle: String, CaseIterable, Codable, Identifiable, Sendable {
++    case equaliser, bass, center, spectrum
++
++    public var id: String { rawValue }
++
++    public var name: String {
++        switch self {
++        case .equaliser: return "Égaliseur"
++        case .bass: return "Pulsation des basses"
++        case .center: return "Explosion depuis le centre"
++        case .spectrum: return "Spectre coloré"
++        }
++    }
++}
++
++public enum MusicRenderer {
++    public static func frame(levels: [Float], palette: EqualiserPalette, style: MusicStyle) -> [RGB] {
++        guard !levels.isEmpty, style != .equaliser else { return EqualiserRenderer.frame(levels: levels, palette: palette) }
++        let values = levels.map { max(0, min(1, Double($0))) }
++        let low = values.prefix(3)
++        let bass = low.reduce(0, +) / Double(low.count)
++        let overall = values.reduce(0, +) / Double(values.count)
++        let rows = palette.rows
++        return KeyboardLayout.keys.map { key in
++            let x = (key.x + key.width / 2) / KeyboardLayout.width
++            let y = (key.y + key.height / 2) / KeyboardLayout.height
++            switch style {
++            case .bass:
++                return rows[4].mixed(with: rows[1], amount: pow(bass, 3)).dimmed(0.08 + 0.92 * pow(bass, 2))
++            case .center:
++                let distance = hypot((x - 0.5) * 2, (y - 0.5) * 0.8)
++                let radius = 0.15 + 1.05 * (0.6 * bass + 0.4 * overall)
++                let row = min(4, Int(distance * 5))
++                return rows[4 - row].dimmed(max(0, min(1, (radius - distance) * 4)))
++            case .spectrum, .equaliser:
++                let band = min(values.count - 1, Int(x * Double(values.count)))
++                return RGB(hue: UInt8(x * 220), saturation: 255, value: 255).dimmed(pow(values[band], 1.5))
++            }
++        }
++    }
++}
+diff --git a/app/Sources/DuckyCore/HookInstaller.swift b/app/Sources/DuckyCore/HookInstaller.swift
+index 853d390..2086748 100644
+--- a/app/Sources/DuckyCore/HookInstaller.swift
++++ b/app/Sources/DuckyCore/HookInstaller.swift
+@@ -12,2 +12,6 @@ public enum HookInstaller {
+                                 "PermissionRequest", "Notification", "Stop", "StopFailure", "SessionEnd"]
++    /// Codex reads the same format from ~/.codex/hooks.json.
++    public static let codexEvents = ["PermissionRequest", "Stop"]
++
++    static func events(for kind: AssistantKind) -> [String] { kind == .codex ? codexEvents : events }
+ 
+@@ -17,4 +21,4 @@ public enum HookInstaller {
+ 
+-    static func command(for hookPath: String) -> String {
+-        "'\(hookPath.replacingOccurrences(of: "'", with: "'\\''"))' claude"
++    static func command(for hookPath: String, kind: AssistantKind = .claude) -> String {
++        "'\(hookPath.replacingOccurrences(of: "'", with: "'\\''"))' \(kind.rawValue)"
+     }
+@@ -22,3 +26,3 @@ public enum HookInstaller {
+     /// The settings with our hooks (replacing older ones); `settings` nil means no file yet.
+-    public static func installing(into settings: Data?, hookPath: String) throws -> Data {
++    public static func installing(into settings: Data?, hookPath: String, kind: AssistantKind = .claude) throws -> Data {
+         var root = try removingHooks(from: parse(settings))
+@@ -27,4 +31,4 @@ public enum HookInstaller {
+         // never fails, so it never holds Claude up.
+-        let entry: [String: Any] = ["hooks": [["type": "command", "command": command(for: hookPath), "timeout": 5]]]
+-        for event in events {
++        let entry: [String: Any] = ["hooks": [["type": "command", "command": command(for: hookPath, kind: kind), "timeout": 5]]]
++        for event in events(for: kind) {
+             hooks[event] = (hooks[event] as? [Any] ?? []) + [entry]
+@@ -40,6 +44,6 @@ public enum HookInstaller {
+     /// Every event runs our hook at `hookPath`.
+-    public static func isInstalled(_ settings: Data?, hookPath: String) -> Bool {
++    public static func isInstalled(_ settings: Data?, hookPath: String, kind: AssistantKind = .claude) -> Bool {
+         guard let root = try? parse(settings), let hooks = root["hooks"] as? [String: Any] else { return false }
+-        let expected = command(for: hookPath)
+-        return events.allSatisfy { event in
++        let expected = command(for: hookPath, kind: kind)
++        return events(for: kind).allSatisfy { event in
+             commands(in: hooks[event]).contains(expected)
+@@ -59,3 +63,3 @@ public enum HookInstaller {
+ 
+-    private static func write(_ data: Data, to url: URL, backingUp previous: Data?) throws {
++    static func write(_ data: Data, to url: URL, backingUp previous: Data?) throws {
+         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+@@ -76,3 +80,3 @@ public enum HookInstaller {
+ 
+-    private static func serialize(_ root: [String: Any]) throws -> Data {
++    static func serialize(_ root: [String: Any]) throws -> Data {
+         try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
+diff --git a/app/Sources/DuckyCore/KeyboardLayout.swift b/app/Sources/DuckyCore/KeyboardLayout.swift
+index 509e8a5..f1eff8d 100644
+--- a/app/Sources/DuckyCore/KeyboardLayout.swift
++++ b/app/Sources/DuckyCore/KeyboardLayout.swift
+@@ -1,2 +1,2 @@
+-/// One key of the Ducky One 2 SF ISO: LED index, QWERTY position name, AZERTY legend,
++/// One key of the Ducky One 2 SF ISO: LED index, QWERTY position name, Swiss French legend,
+ /// physical rectangle in key units (from the QMK iso/keyboard.json layout).
+@@ -27,7 +27,8 @@ public enum KeyboardLayout {
+ 
++    // Swiss French (QWERTZ).
+     private static let legends = [
+-        "Échap", "&", "é", "\"", "'", "(", "-", "è", "_", "ç", "à", ")", "=", "⌫", "Suppr",
+-        "⇥", "A", "Z", "E", "R", "T", "Y", "U", "I", "O", "P", "^", "$", "⇞",
+-        "⇪", "Q", "S", "D", "F", "G", "H", "J", "K", "L", "M", "ù", "*", "↩", "⇟",
+-        "⇧", "<", "W", "X", "C", "V", "B", "N", ",", ";", ":", "!", "⇧", "↑",
++        "Esc", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "'", "^", "⌫", "Del",
++        "⇥", "Q", "W", "E", "R", "T", "Z", "U", "I", "O", "P", "è", "¨", "⇞",
++        "⇪", "A", "S", "D", "F", "G", "H", "J", "K", "L", "é", "à", "$", "↩", "⇟",
++        "⇧", "<", "Y", "X", "C", "V", "B", "N", "M", ",", ".", "-", "⇧", "↑",
+         "Ctrl", "⌘", "⌥", "", "⌥", "Fn", "Ctrl", "←", "↓", "→",
+diff --git a/app/Sources/DuckyCore/Preset.swift b/app/Sources/DuckyCore/Preset.swift
+index 36e474c..59db5e2 100644
+--- a/app/Sources/DuckyCore/Preset.swift
++++ b/app/Sources/DuckyCore/Preset.swift
+@@ -61,3 +61,3 @@ extension Preset {
+                    overlay: [], builtIn: true),
+-            Preset(id: builtInID(4), name: "Jeu ZQSD",
++            Preset(id: builtInID(4), name: "Jeu WASD",
+                    base: BaseSettings(enabled: true, effectID: 1, hue: 170, saturation: 255, brightness: 110, speed: 128),
+diff --git a/app/Sources/DuckyRGB/AgentsView.swift b/app/Sources/DuckyRGB/AgentsView.swift
+index 6964ef9..c68b2b2 100644
+--- a/app/Sources/DuckyRGB/AgentsView.swift
++++ b/app/Sources/DuckyRGB/AgentsView.swift
+@@ -82,4 +82,4 @@ struct AgentsView: View {
+     @Environment(LightingController.self) private var controller
+-    @State private var installed = false
+-    @State private var installError: String?
++    @LocalState private var installed = false
++    @LocalState private var installError: String?
+ 
+diff --git a/app/Sources/DuckyRGB/AudioModeSection.swift b/app/Sources/DuckyRGB/AudioModeSection.swift
+index 22fd8d5..92c4788 100644
+--- a/app/Sources/DuckyRGB/AudioModeSection.swift
++++ b/app/Sources/DuckyRGB/AudioModeSection.swift
+@@ -9,3 +9,8 @@ struct AudioModeSection: View {
+         VStack(alignment: .leading, spacing: 6) {
+-            Toggle("Mode audio", isOn: Binding(get: { audio.isArmed }, set: { audio.setArmed($0) }))
++            Toggle("Mode musique", isOn: Binding(get: { audio.isArmed }, set: { audio.setArmed($0) }))
++            Picker("Style", selection: Binding(get: { audio.style }, set: { audio.style = $0 })) {
++                ForEach(MusicStyle.allCases) { style in
++                    Text(style.name).tag(style)
++                }
++            }
+             Picker("Palette", selection: Binding(get: { audio.palette }, set: { audio.palette = $0 })) {
+@@ -25,3 +30,3 @@ struct AudioModeSection: View {
+         case .listening: return "En écoute · éclairage de repos"
+-        case .playing: return "Égaliseur actif"
++        case .playing: return "Musique en cours"
+         case .paused: return "En pause pendant l'édition"
+diff --git a/app/Sources/DuckyRGB/DuckyRGBApp.swift b/app/Sources/DuckyRGB/DuckyRGBApp.swift
+index e504415..dc44c98 100644
+--- a/app/Sources/DuckyRGB/DuckyRGBApp.swift
++++ b/app/Sources/DuckyRGB/DuckyRGBApp.swift
+@@ -11,2 +11,5 @@ final class AppModel {
+     let agents: AgentMonitor
++    let alerts: AlertCenter
++    let idle: IdleMode
++    let sources: AlertSources
+ 
+@@ -15,3 +18,7 @@ final class AppModel {
+         self.controller = controller
+-        audio = AudioMode(controller: controller, makeCapture: { SystemAudioTap() })
++        let mixer = LiveMixer(target: controller)
++        audio = AudioMode(controller: controller, makeCapture: { SystemAudioTap() }, output: mixer.output(for: .music))
++        idle = IdleMode(output: mixer.output(for: .idle), store: .standard("idle.json"))
++        alerts = AlertCenter(mixer: mixer, store: .standard("alerts.json"))
++        sources = AlertSources(alerts: alerts)
+         agents = AgentMonitor(store: .standard(), controller: controller, terminal: AppleScriptTerminal())
+@@ -74,3 +81,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
+             AppModel.shared.controller.start()
++            if let folder = Snapshot.folder {
++                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { MainActor.assumeIsolated { Snapshot.run(into: folder) } }
++                return
++            }
+             AppModel.shared.audio.restore()
++            AppModel.shared.idle.start()
++            AppModel.shared.sources.start()
+         }
+@@ -88,2 +101,4 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
+         MainActor.assumeIsolated {
++            AppModel.shared.alerts.stop()
++            AppModel.shared.idle.stop()
+             AppModel.shared.audio.suspendForQuit() // hands the LEDs back to the saved lighting
+@@ -109,2 +124,5 @@ struct DuckyRGBApp: App {
+                 .environment(model.agents)
++                .environment(model.alerts)
++                .environment(model.idle)
++                .environment(model.sources)
+         } label: {
+@@ -120,2 +138,5 @@ struct DuckyRGBApp: App {
+                 .environment(model.agents)
++                .environment(model.alerts)
++                .environment(model.idle)
++                .environment(model.sources)
+         }
+diff --git a/app/Sources/DuckyRGB/EditorView.swift b/app/Sources/DuckyRGB/EditorView.swift
+index 8c5e259..5c0a16f 100644
+--- a/app/Sources/DuckyRGB/EditorView.swift
++++ b/app/Sources/DuckyRGB/EditorView.swift
+@@ -10,6 +10,6 @@ struct EditorView: View {
+     @Environment(\.controlActiveState) private var activeState
+-    @State private var tool: Tool = .brush
+-    @State private var brush = Color.red
+-    @State private var savingPreset = false
+-    @State private var presetName = ""
++    @LocalState private var tool: Tool = .brush
++    @LocalState private var brush = Color.red
++    @LocalState private var savingPreset = false
++    @LocalState private var presetName = ""
+ 
+diff --git a/app/Sources/DuckyRGB/KeyboardCanvas.swift b/app/Sources/DuckyRGB/KeyboardCanvas.swift
+index 15cc94b..54cffed 100644
+--- a/app/Sources/DuckyRGB/KeyboardCanvas.swift
++++ b/app/Sources/DuckyRGB/KeyboardCanvas.swift
+@@ -7,3 +7,3 @@ struct KeyboardCanvas: View {
+     private let onStroke: ((Int) -> Void)?
+-    @State private var stroked = Set<Int>()
++    @LocalState private var stroked = Set<Int>()
+ 
+diff --git a/app/Sources/DuckyRGB/MainWindow.swift b/app/Sources/DuckyRGB/MainWindow.swift
+index 2536e37..e10f54d 100644
+--- a/app/Sources/DuckyRGB/MainWindow.swift
++++ b/app/Sources/DuckyRGB/MainWindow.swift
+@@ -4,3 +4,3 @@ import SwiftUI
+ enum MainSection: String, CaseIterable, Identifiable {
+-    case editor, presets, agents, settings
++    case editor, presets, alerts, music, idle, connections, agents, settings
+ 
+@@ -13,3 +13,7 @@ enum MainSection: String, CaseIterable, Identifiable {
+         case .presets: return "Presets"
+-        case .agents: return "Agents"
++        case .alerts: return "Alertes"
++        case .music: return "Musique"
++        case .idle: return "Repos"
++        case .connections: return "Connexions"
++        case .agents: return "Voyants Claude"
+         case .settings: return "Réglages"
+@@ -22,2 +26,6 @@ enum MainSection: String, CaseIterable, Identifiable {
+         case .presets: return "square.grid.2x2"
++        case .alerts: return "bell"
++        case .music: return "music.note"
++        case .idle: return "moon.stars"
++        case .connections: return "link"
+         case .agents: return "sparkles"
+@@ -43,2 +51,6 @@ struct MainWindow: View {
+             case .presets: PresetsView()
++            case .alerts: AlertsView()
++            case .music: MusicView()
++            case .idle: IdleView()
++            case .connections: ConnectionsView()
+             case .agents: AgentsView()
+diff --git a/app/Sources/DuckyRGB/MenuContent.swift b/app/Sources/DuckyRGB/MenuContent.swift
+index ba8827f..be42a29 100644
+--- a/app/Sources/DuckyRGB/MenuContent.swift
++++ b/app/Sources/DuckyRGB/MenuContent.swift
+@@ -38,2 +38,4 @@ struct MenuContent: View {
+             Divider()
++            AlertsMenuSection()
++            Divider()
+             Button("Ouvrir l'éditeur…") { open(.editor) }
+@@ -54 +56,13 @@ struct MenuContent: View {
+ }
++
++private struct AlertsMenuSection: View {
++    @Environment(AlertCenter.self) private var alerts
++    @Environment(IdleMode.self) private var idle
++
++    var body: some View {
++        @Bindable var alerts = alerts
++        @Bindable var idle = idle
++        Toggle("Alertes lumineuses", isOn: $alerts.settings.enabled)
++        Toggle("Séquence au repos", isOn: $idle.settings.enabled)
++    }
++}
+diff --git a/app/Sources/DuckyRGB/PresetsView.swift b/app/Sources/DuckyRGB/PresetsView.swift
+index e485fab..13ebcce 100644
+--- a/app/Sources/DuckyRGB/PresetsView.swift
++++ b/app/Sources/DuckyRGB/PresetsView.swift
+@@ -6,4 +6,4 @@ struct PresetsView: View {
+     @Environment(PresetStore.self) private var presets
+-    @State private var renaming: Preset?
+-    @State private var newName = ""
++    @LocalState private var renaming: Preset?
++    @LocalState private var newName = ""
+ 
+diff --git a/app/Sources/DuckyRGB/SettingsView.swift b/app/Sources/DuckyRGB/SettingsView.swift
+index 6fe91ce..248ef47 100644
+--- a/app/Sources/DuckyRGB/SettingsView.swift
++++ b/app/Sources/DuckyRGB/SettingsView.swift
+@@ -7,4 +7,4 @@ struct SettingsView: View {
+     @AppStorage(DockIcon.key) private var showDockIcon = false
+-    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+-    @State private var loginError: String?
++    @LocalState private var launchAtLogin = SMAppService.mainApp.status == .enabled
++    @LocalState private var loginError: String?
+ 
+diff --git a/app/scripts/bundle.sh b/app/scripts/bundle.sh
+index 73f0405..3604635 100755
+--- a/app/scripts/bundle.sh
++++ b/app/scripts/bundle.sh
+@@ -33,3 +33,3 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
+     <key>CFBundleIconFile</key><string>AppIcon</string>
+-    <key>CFBundleIdentifier</key><string>com.akkamir.ducky-rgb</string>
++    <key>CFBundleIdentifier</key><string>local.kevin.ducky-rgb</string>
+     <key>CFBundleName</key><string>Ducky RGB</string>

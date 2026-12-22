@@ -1,0 +1,1094 @@
+diff --git a/keyboards/ducky/one2sf/1967st/halconf.h b/keyboards/ducky/one2sf/1967st/halconf.h
+new file mode 100644
+index 0000000000..35ad3a66b1
+--- /dev/null
++++ b/keyboards/ducky/one2sf/1967st/halconf.h
+@@ -0,0 +1,9 @@
++// Copyright 2026 Akkamir
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++#pragma once
++
++#define HAL_USE_PWM TRUE // GCLK for the MBI5043 LED drivers
++#define HAL_USE_GPT TRUE // LED row refresh timer
++
++#include_next <halconf.h>
+diff --git a/keyboards/ducky/one2sf/1967st/iso/keyboard.json b/keyboards/ducky/one2sf/1967st/iso/keyboard.json
+index f09f5aa7b2..1de15d2520 100644
+--- a/keyboards/ducky/one2sf/1967st/iso/keyboard.json
++++ b/keyboards/ducky/one2sf/1967st/iso/keyboard.json
+@@ -1,8 +1,93 @@
+ {
+     "keyboard_name": "One 2 SF ISO",
++    "features": {
++        "rgb_matrix": true
++    },
++    "rgb_matrix": {
++        "animations": {
++            "band_sat": true,
++            "breathing": true,
++            "cycle_all": true,
++            "cycle_left_right": true,
++            "rainbow_moving_chevron": true
++        },
++        "driver": "custom",
++        "layout": [
++            {"matrix": [0, 0], "x": 0, "y": 0, "flags": 1},
++            {"matrix": [0, 1], "x": 15, "y": 0, "flags": 4},
++            {"matrix": [0, 2], "x": 29, "y": 0, "flags": 4},
++            {"matrix": [0, 3], "x": 44, "y": 0, "flags": 4},
++            {"matrix": [0, 4], "x": 59, "y": 0, "flags": 4},
++            {"matrix": [0, 5], "x": 73, "y": 0, "flags": 4},
++            {"matrix": [0, 6], "x": 88, "y": 0, "flags": 4},
++            {"matrix": [0, 7], "x": 103, "y": 0, "flags": 4},
++            {"matrix": [0, 8], "x": 118, "y": 0, "flags": 4},
++            {"matrix": [0, 9], "x": 132, "y": 0, "flags": 4},
++            {"matrix": [0, 10], "x": 147, "y": 0, "flags": 4},
++            {"matrix": [0, 11], "x": 162, "y": 0, "flags": 4},
++            {"matrix": [0, 12], "x": 176, "y": 0, "flags": 4},
++            {"matrix": [0, 13], "x": 198, "y": 0, "flags": 1},
++            {"matrix": [0, 14], "x": 224, "y": 0, "flags": 1},
++            {"matrix": [1, 0], "x": 4, "y": 16, "flags": 1},
++            {"matrix": [1, 1], "x": 22, "y": 16, "flags": 4},
++            {"matrix": [1, 2], "x": 37, "y": 16, "flags": 4},
++            {"matrix": [1, 3], "x": 51, "y": 16, "flags": 4},
++            {"matrix": [1, 4], "x": 66, "y": 16, "flags": 4},
++            {"matrix": [1, 5], "x": 81, "y": 16, "flags": 4},
++            {"matrix": [1, 6], "x": 95, "y": 16, "flags": 4},
++            {"matrix": [1, 7], "x": 110, "y": 16, "flags": 4},
++            {"matrix": [1, 8], "x": 125, "y": 16, "flags": 4},
++            {"matrix": [1, 9], "x": 140, "y": 16, "flags": 4},
++            {"matrix": [1, 10], "x": 154, "y": 16, "flags": 4},
++            {"matrix": [1, 11], "x": 169, "y": 16, "flags": 4},
++            {"matrix": [1, 12], "x": 184, "y": 16, "flags": 4},
++            {"matrix": [1, 14], "x": 224, "y": 16, "flags": 1},
++            {"matrix": [2, 0], "x": 6, "y": 32, "flags": 1},
++            {"matrix": [2, 1], "x": 26, "y": 32, "flags": 4},
++            {"matrix": [2, 2], "x": 40, "y": 32, "flags": 4},
++            {"matrix": [2, 3], "x": 55, "y": 32, "flags": 4},
++            {"matrix": [2, 4], "x": 70, "y": 32, "flags": 4},
++            {"matrix": [2, 5], "x": 84, "y": 32, "flags": 4},
++            {"matrix": [2, 6], "x": 99, "y": 32, "flags": 4},
++            {"matrix": [2, 7], "x": 114, "y": 32, "flags": 4},
++            {"matrix": [2, 8], "x": 129, "y": 32, "flags": 4},
++            {"matrix": [2, 9], "x": 143, "y": 32, "flags": 4},
++            {"matrix": [2, 10], "x": 158, "y": 32, "flags": 4},
++            {"matrix": [2, 11], "x": 173, "y": 32, "flags": 4},
++            {"matrix": [2, 12], "x": 187, "y": 32, "flags": 4},
++            {"matrix": [2, 13], "x": 204, "y": 24, "flags": 1},
++            {"matrix": [2, 14], "x": 224, "y": 32, "flags": 1},
++            {"matrix": [3, 0], "x": 2, "y": 48, "flags": 1},
++            {"matrix": [3, 1], "x": 18, "y": 48, "flags": 4},
++            {"matrix": [3, 2], "x": 33, "y": 48, "flags": 4},
++            {"matrix": [3, 3], "x": 48, "y": 48, "flags": 4},
++            {"matrix": [3, 4], "x": 62, "y": 48, "flags": 4},
++            {"matrix": [3, 5], "x": 77, "y": 48, "flags": 4},
++            {"matrix": [3, 6], "x": 92, "y": 48, "flags": 4},
++            {"matrix": [3, 7], "x": 106, "y": 48, "flags": 4},
++            {"matrix": [3, 8], "x": 121, "y": 48, "flags": 4},
++            {"matrix": [3, 9], "x": 136, "y": 48, "flags": 4},
++            {"matrix": [3, 10], "x": 151, "y": 48, "flags": 4},
++            {"matrix": [3, 11], "x": 165, "y": 48, "flags": 4},
++            {"matrix": [3, 12], "x": 187, "y": 48, "flags": 1},
++            {"matrix": [3, 13], "x": 209, "y": 48, "flags": 1},
++            {"matrix": [4, 0], "x": 2, "y": 64, "flags": 1},
++            {"matrix": [4, 1], "x": 20, "y": 64, "flags": 1},
++            {"matrix": [4, 2], "x": 39, "y": 64, "flags": 1},
++            {"matrix": [4, 5], "x": 94, "y": 64, "flags": 4},
++            {"matrix": [4, 9], "x": 147, "y": 64, "flags": 1},
++            {"matrix": [4, 10], "x": 162, "y": 64, "flags": 1},
++            {"matrix": [4, 11], "x": 178, "y": 64, "flags": 1},
++            {"matrix": [4, 12], "x": 195, "y": 64, "flags": 1},
++            {"matrix": [4, 13], "x": 209, "y": 64, "flags": 1},
++            {"matrix": [4, 14], "x": 224, "y": 64, "flags": 1}
++        ],
++        "max_brightness": 200,
++        "sleep": true
++    },
+     "usb": {
+-        "pid": "0x07AE",
+-        "device_version": "0.0.1"
++        "device_version": "0.0.1",
++        "pid": "0x07AE"
+     },
+     "layout_aliases": {
+         "LAYOUT_iso": "LAYOUT"
+@@ -24,9 +109,7 @@
+                 {"label": "-", "matrix": [0, 11], "x": 11, "y": 0},
+                 {"label": "=", "matrix": [0, 12], "x": 12, "y": 0},
+                 {"label": "Backspace", "matrix": [0, 13], "x": 13, "y": 0, "w": 2},
+-
+                 {"label": "Delete", "matrix": [0, 14], "x": 15.25, "y": 0},
+-
+                 {"label": "Tab", "matrix": [1, 0], "x": 0, "y": 1, "w": 1.5},
+                 {"label": "Q", "matrix": [1, 1], "x": 1.5, "y": 1},
+                 {"label": "W", "matrix": [1, 2], "x": 2.5, "y": 1},
+@@ -40,9 +123,7 @@
+                 {"label": "P", "matrix": [1, 10], "x": 10.5, "y": 1},
+                 {"label": "[", "matrix": [1, 11], "x": 11.5, "y": 1},
+                 {"label": "]", "matrix": [1, 12], "x": 12.5, "y": 1},
+-
+                 {"label": "Page Up", "matrix": [1, 14], "x": 15.25, "y": 1},
+-
+                 {"label": "Caps Lock", "matrix": [2, 0], "x": 0, "y": 2, "w": 1.75},
+                 {"label": "A", "matrix": [2, 1], "x": 1.75, "y": 2},
+                 {"label": "S", "matrix": [2, 2], "x": 2.75, "y": 2},
+@@ -57,9 +138,7 @@
+                 {"label": "'", "matrix": [2, 11], "x": 11.75, "y": 2},
+                 {"label": "#", "matrix": [2, 12], "x": 12.75, "y": 2},
+                 {"label": "Enter", "matrix": [2, 13], "x": 13.75, "y": 1, "w": 1.25, "h": 2},
+-
+                 {"label": "Page Down", "matrix": [2, 14], "x": 15.25, "y": 2},
+-
+                 {"label": "Shift", "matrix": [3, 0], "x": 0, "y": 3, "w": 1.25},
+                 {"label": "\\", "matrix": [3, 1], "x": 1.25, "y": 3},
+                 {"label": "Z", "matrix": [3, 2], "x": 2.25, "y": 3},
+@@ -74,7 +153,6 @@
+                 {"label": "/", "matrix": [3, 11], "x": 11.25, "y": 3},
+                 {"label": "Shift", "matrix": [3, 12], "x": 12.25, "y": 3, "w": 2},
+                 {"label": "\u2191", "matrix": [3, 13], "x": 14.25, "y": 3},
+-
+                 {"label": "Ctrl", "matrix": [4, 0], "x": 0, "y": 4, "w": 1.25},
+                 {"label": "GUI", "matrix": [4, 1], "x": 1.25, "y": 4, "w": 1.25},
+                 {"label": "Alt", "matrix": [4, 2], "x": 2.5, "y": 4, "w": 1.25},
+diff --git a/keyboards/ducky/one2sf/1967st/iso/keymaps/hostrgb/config.h b/keyboards/ducky/one2sf/1967st/iso/keymaps/hostrgb/config.h
+new file mode 100644
+index 0000000000..815a00e2a1
+--- /dev/null
++++ b/keyboards/ducky/one2sf/1967st/iso/keymaps/hostrgb/config.h
+@@ -0,0 +1,46 @@
++// Copyright 2019 /u/KeepItUnder
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++#pragma once
++
++#define GRAVE_ESC_GUI_OVERRIDE
++#define MK_3_SPEED
++#define MK_C_OFFSET_UNMOD   400    /* Cursor offset per movement (unmodified) */
++#define MK_C_INTERVAL_UNMOD  5     /* Time between cursor movements (unmodified) */
++#define MK_W_OFFSET_UNMOD   100    /* Scroll steps per scroll action (unmodified) */
++#define MK_W_INTERVAL_UNMOD 10     /* Time between scroll steps (unmodified) */
++
++// The NUC123 USB LLD gives each logical endpoint separate IN and OUT hardware buffers,
++// so raw HID can use one endpoint number for both directions.
++#define USB_ENDPOINTS_ARE_REORDERABLE
++
++// Saved overlay block, see overlay_t in hostrgb_protocol.c.
++#define EECONFIG_USER_DATA_SIZE 217
++
++// Wear-leveled EEPROM in the last 2 KB of the APROM.
++#define WEAR_LEVELING_BACKING_SIZE 2048
++#define WEAR_LEVELING_LOGICAL_SIZE 1024
++// QMK keys the NUC123 value on QMK_MCU_FAMILY_NUC123, but this MCU builds as family NUMICRO:
++// the ChibiOS EFL driver programs 32-bit words (NUC123_PAGE_SIZE).
++#define BACKING_STORE_WRITE_SIZE 4
++// Programmable APROM: 64 KB. The 68 KB part keeps 4 KB of data flash at 0x1F000 (CONFIG0 DFVSEN), and the
++// ChibiOS EFL descriptor can report a larger size at boot (it reads CONFIG0 through ISP while ISP is off),
++// which put the store at 0x10800, past the end of APROM, where every write failed silently.
++// With 0x10000 the store is always the last 2 KB of APROM: 0xF800-0xFFFF (firmware must stay below 0xF800).
++#define WEAR_LEVELING_EFL_FLASH_SIZE 0x10000
++
++// Effects exposed by the protocol (keyboard.json already enables breathing, cycle_all,
++// cycle_left_right, rainbow_moving_chevron and band_sat).
++#define RGB_MATRIX_KEYPRESSES
++#define RGB_MATRIX_FRAMEBUFFER_EFFECTS
++#define ENABLE_RGB_MATRIX_GRADIENT_LEFT_RIGHT
++#define ENABLE_RGB_MATRIX_HUE_WAVE
++#define ENABLE_RGB_MATRIX_PIXEL_RAIN
++#define ENABLE_RGB_MATRIX_DIGITAL_RAIN
++#define ENABLE_RGB_MATRIX_SOLID_REACTIVE_SIMPLE
++#define ENABLE_RGB_MATRIX_SPLASH
++#define ENABLE_RGB_MATRIX_MULTISPLASH
++#define ENABLE_RGB_MATRIX_TYPING_HEATMAP
++#define RGB_MATRIX_DEFAULT_MODE RGB_MATRIX_CYCLE_LEFT_RIGHT
++
++// #define HOSTRGB_DEBUG // enables raw HID command 0x7E (flash diagnostics), see hostrgb_protocol.c
+diff --git a/keyboards/ducky/one2sf/1967st/iso/keymaps/hostrgb/hostrgb_protocol.c b/keyboards/ducky/one2sf/1967st/iso/keymaps/hostrgb/hostrgb_protocol.c
+new file mode 100644
+index 0000000000..f0557b26e6
+--- /dev/null
++++ b/keyboards/ducky/one2sf/1967st/iso/keymaps/hostrgb/hostrgb_protocol.c
+@@ -0,0 +1,490 @@
++// Copyright 2026 Akkamir
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++/*
++ * Host RGB protocol v2 over raw HID (32-byte reports, usage page 0xFF60 / usage 0x61).
++ * Request: byte 0 = command, arguments from byte 1. Reply: byte 0 = command, byte 1 = status,
++ * payload from byte 2.
++ *
++ * Layers, highest first: host mode (live frames from the CLI, never saved), overlay (per-key
++ * colours, saved in the user EEPROM block), base effect (rgb_matrix config, saved natively).
++ * rgb_matrix only calls the indicator hooks while it is enabled, so "base off" is our own flag:
++ * LEDs without a custom colour are painted black instead of disabling rgb_matrix.
++ * Effect 15 ("heatmap on a background") is QMK's typing heatmap drawn at full brightness over the base
++ * colour (whose brightness is set by the user); it shares the QMK mode with effect 13 and is told
++ * apart by a flag. Effect 16 ("heatmap on custom colours") draws the heat over each key's custom colour,
++ * in the base hue, whitening as keys get hotter; it is told apart by another flag.
++ *
++ * Agent indicators (protocol v3) are drawn last, above every layer including the host mode: up to 3 LEDs with a
++ * colour, steady or breathing, never saved, cleared when the host has not refreshed them for 5 s. Fn + Delete /
++ * Page Up / Page Down send an unsolicited event report [0x30, 0xA5, slot] to the host (0xA5 is never a status,
++ * so the report cannot be mistaken for a reply). Indicators show only while rgb_matrix is enabled.
++ */
++
++#include QMK_KEYBOARD_H
++#include <stddef.h>
++#include <string.h>
++#include <lib/lib8tion/lib8tion.h>
++#include "raw_hid.h"
++#include "eeconfig.h"
++#include "hostrgb_protocol.h"
++
++#define PROTOCOL_VERSION 3
++#define OVERLAY_VERSION 1
++#define HOST_LEDS_PER_REPORT 9
++#define OVERLAY_PER_REPORT 7
++#define EFFECTS_PER_REPORT 28
++#define HOST_EXIT_FADE_MS 1500
++#define INDICATOR_COUNT 3
++#define INDICATOR_TIMEOUT_MS 5000
++#define EVENT_AGENT_KEY 0x30
++#define EVENT_MARKER 0xA5
++
++void mbi5043_fade_in(uint16_t duration_ms); // LED driver (keyboards/ducky/one2sf/1967st/mbi5043.c)
++
++enum status {
++    STATUS_OK              = 0,
++    STATUS_UNKNOWN_COMMAND = 1,
++    STATUS_BAD_ARGUMENT    = 2,
++    STATUS_FLASH_ERROR     = 3, // reserved: QMK's EEPROM API does not report write failures
++};
++
++enum command {
++    CMD_PING          = 0x01,
++    CMD_MODE          = 0x02,
++    CMD_SET           = 0x03,
++    CMD_FILL          = 0x04,
++    CMD_GET_INFO      = 0x10,
++    CMD_GET_EFFECTS   = 0x11,
++    CMD_GET_STATE     = 0x12,
++    CMD_SET_BASE      = 0x13,
++    CMD_GET_OVERLAY   = 0x14,
++    CMD_SET_OVERLAY   = 0x15,
++    CMD_CLEAR_OVERLAY = 0x16,
++    CMD_SAVE          = 0x17,
++    CMD_SET_INDICATORS = 0x18,
++};
++
++enum indicator_mode {
++    INDICATOR_STEADY    = 0,
++    INDICATOR_BREATHING = 1,
++};
++
++typedef struct {
++    uint8_t led;
++    uint8_t rgb[3];
++    uint8_t mode;
++} indicator_t;
++
++static indicator_t indicators[INDICATOR_COUNT];
++static uint8_t     indicator_count;
++static uint32_t    indicators_at;
++
++// Stable ids exposed to the host; QMK mode numbers depend on which effects are compiled in.
++static const struct {
++    uint8_t id;
++    uint8_t mode;
++} effects[] = {
++    {1, RGB_MATRIX_SOLID_COLOR},
++    {2, RGB_MATRIX_BREATHING},
++    {3, RGB_MATRIX_GRADIENT_LEFT_RIGHT},
++    {4, RGB_MATRIX_CYCLE_ALL},
++    {5, RGB_MATRIX_CYCLE_LEFT_RIGHT},
++    {6, RGB_MATRIX_RAINBOW_MOVING_CHEVRON},
++    {7, RGB_MATRIX_HUE_WAVE},
++    {8, RGB_MATRIX_PIXEL_RAIN},
++    {9, RGB_MATRIX_DIGITAL_RAIN},
++    {10, RGB_MATRIX_SOLID_REACTIVE_SIMPLE},
++    {11, RGB_MATRIX_SPLASH},
++    {12, RGB_MATRIX_MULTISPLASH},
++    {13, RGB_MATRIX_TYPING_HEATMAP},
++    {14, RGB_MATRIX_BAND_SAT},
++    {15, RGB_MATRIX_TYPING_HEATMAP}, // with BASE_HEATMAP_FLOOR
++    {16, RGB_MATRIX_TYPING_HEATMAP}, // with BASE_HEATMAP_OVERLAY
++};
++#define HEATMAP_ON_BACKGROUND_ID 15
++#define HEATMAP_ON_OVERLAY_ID 16
++#define EFFECT_COUNT ARRAY_SIZE(effects)
++
++#define BASE_ON 0x01
++#define BASE_HEATMAP_FLOOR 0x02
++#define BASE_HEATMAP_OVERLAY 0x04
++
++typedef struct __attribute__((packed)) {
++    uint8_t  version;
++    uint8_t  base_flags; // BASE_ON: LEDs without a custom colour show the effect; BASE_HEATMAP_*: effects 15, 16
++    uint8_t  mask[(RGB_MATRIX_LED_COUNT + 7) / 8];
++    uint8_t  rgb[RGB_MATRIX_LED_COUNT][3];
++    uint16_t checksum;
++} overlay_t;
++
++_Static_assert(sizeof(overlay_t) == EECONFIG_USER_DATA_SIZE, "EECONFIG_USER_DATA_SIZE must match overlay_t");
++
++static overlay_t overlay;
++static bool      dirty;
++static bool      host_mode;
++static uint8_t   host_colors[RGB_MATRIX_LED_COUNT][3];
++
++static uint16_t overlay_checksum(const overlay_t *block) {
++    const uint8_t *bytes = (const uint8_t *)block;
++    uint16_t       sum   = 0;
++    for (size_t i = 0; i < offsetof(overlay_t, checksum); i++) {
++        sum += bytes[i];
++    }
++    return sum;
++}
++
++static void overlay_clear(uint8_t base_flags) {
++    memset(&overlay, 0, sizeof(overlay));
++    overlay.version    = OVERLAY_VERSION;
++    overlay.base_flags = base_flags;
++}
++
++static bool overlay_has(uint8_t led) {
++    return overlay.mask[led / 8] & (1 << (led % 8));
++}
++
++static void overlay_set(uint8_t led, bool custom, const uint8_t rgb[3]) {
++    if (custom) {
++        overlay.mask[led / 8] |= (1 << (led % 8));
++        memcpy(overlay.rgb[led], rgb, 3);
++    } else {
++        overlay.mask[led / 8] &= ~(1 << (led % 8));
++        memset(overlay.rgb[led], 0, 3);
++    }
++}
++
++static uint8_t overlay_count(void) {
++    uint8_t count = 0;
++    for (uint8_t led = 0; led < RGB_MATRIX_LED_COUNT; led++) {
++        count += overlay_has(led);
++    }
++    return count;
++}
++
++void hostrgb_reset_storage(void) {
++    overlay_clear(BASE_ON);
++    overlay.checksum = overlay_checksum(&overlay);
++    eeconfig_update_user_datablock(&overlay, 0, sizeof(overlay));
++}
++
++void hostrgb_init(void) {
++    eeconfig_read_user_datablock(&overlay, 0, sizeof(overlay));
++    if (overlay.version != OVERLAY_VERSION || overlay.checksum != overlay_checksum(&overlay)) {
++        overlay_clear(BASE_ON);
++    }
++    dirty = false;
++}
++
++static uint8_t effect_id_for_mode(uint8_t mode) {
++    if (mode == RGB_MATRIX_TYPING_HEATMAP && (overlay.base_flags & BASE_HEATMAP_FLOOR)) return HEATMAP_ON_BACKGROUND_ID;
++    if (mode == RGB_MATRIX_TYPING_HEATMAP && (overlay.base_flags & BASE_HEATMAP_OVERLAY)) return HEATMAP_ON_OVERLAY_ID;
++    for (uint8_t i = 0; i < EFFECT_COUNT; i++) {
++        if (effects[i].mode == mode) return effects[i].id;
++    }
++    return 0;
++}
++
++static int16_t mode_for_effect_id(uint8_t id) {
++    for (uint8_t i = 0; i < EFFECT_COUNT; i++) {
++        if (effects[i].id == id) return effects[i].mode;
++    }
++    return -1;
++}
++
++#ifdef HOSTRGB_DEBUG
++#    include <hal.h>
++// Diagnostic command 0x7E. Sub 0: flash descriptor seen now and FMC registers. Sub 1 addr32: 24 bytes
++// read from the memory-mapped flash.
++static uint8_t handle_debug(const uint8_t *args, uint8_t *out) {
++    if (args[1] == 0) {
++        const flash_descriptor_t *desc = efl_lld_get_descriptor(&EFLD1);
++        uint32_t values[6] = {(uint32_t)desc->size, (uint32_t)desc->sectors_count, FMC->ISPCON, FMC->DFBADR, (uint32_t)EFLD1.state, CLK->AHBCLK};
++        memcpy(out, values, sizeof(values));
++        return 0;
++    }
++    if (args[1] == 2) {
++        // Controlled erase + program of sector 124 (0xF800, first sector of the wear-leveling store).
++        uint32_t       values[7] = {0};
++        const uint32_t pattern   = 0x12345678;
++        BaseFlash     *flash     = (BaseFlash *)(void *)&EFLD1;
++        values[0]                = eflStart(&EFLD1, NULL);
++        values[1]                = FMC->ISPCON;
++        values[2]                = flashStartEraseSector(flash, 124);
++        values[3]                = flashWaitErase(flash);
++        values[4]                = flashProgram(flash, 0xF800, 4, (const uint8_t *)&pattern);
++        values[5]                = *(volatile const uint32_t *)0xF800;
++        eflStop(&EFLD1);
++        values[6] = CLK->AHBCLK;
++        memcpy(out, values, sizeof(values));
++        return 0;
++    }
++    uint32_t addr;
++    memcpy(&addr, &args[2], 4);
++    memcpy(out, (const void *)addr, 24);
++    return 0;
++}
++#endif
++
++static uint8_t  host_os;
++static bool     host_os_forced;
++static bool     host_os_showing;
++static uint32_t host_os_at;
++
++void hostrgb_show_os(uint8_t os, bool forced) {
++    host_os         = os;
++    host_os_forced  = forced;
++    host_os_at      = timer_read32();
++    host_os_showing = true;
++}
++
++static void paint_os(uint8_t led_min, uint8_t led_max) {
++    if (!host_os_showing) return;
++    if (timer_elapsed32(host_os_at) > 2000) {
++        host_os_showing = false;
++        return;
++    }
++    if (led_min > 0 || led_max == 0) return; // Esc is LED 0
++    if (host_os == HOSTRGB_OS_MAC) {
++        rgb_matrix_set_color(0, 200, 200, 200);
++    } else {
++        rgb_matrix_set_color(0, 0, 40, 200);
++    }
++}
++
++static uint8_t handle_command(uint8_t *data, uint8_t length) {
++    uint8_t args[32]; // replies overwrite the request in place
++    memcpy(args, data, length);
++    memset(&data[1], 0, length - 1);
++    uint8_t *out = &data[2];
++
++    switch (args[0]) {
++        case CMD_PING:
++            out[0] = PROTOCOL_VERSION;
++            out[1] = RGB_MATRIX_LED_COUNT;
++            return STATUS_OK;
++
++        case CMD_MODE: {
++            bool was_host = host_mode;
++            host_mode     = args[1] != 0;
++            if (host_mode) rgb_matrix_enable_noeeprom();
++            if (was_host && !host_mode) mbi5043_fade_in(HOST_EXIT_FADE_MS); // effects come back gently
++            return STATUS_OK;
++        }
++
++        case CMD_SET: {
++            uint8_t first = args[1], count = args[2];
++            if (count > HOST_LEDS_PER_REPORT || first + count > RGB_MATRIX_LED_COUNT) return STATUS_BAD_ARGUMENT;
++            memcpy(host_colors[first], &args[3], count * 3);
++            return STATUS_OK;
++        }
++
++        case CMD_FILL:
++            for (uint8_t led = 0; led < RGB_MATRIX_LED_COUNT; led++) {
++                memcpy(host_colors[led], &args[1], 3);
++            }
++            return STATUS_OK;
++
++        case CMD_GET_INFO:
++            out[0] = PROTOCOL_VERSION;
++            out[1] = RGB_MATRIX_LED_COUNT;
++            out[2] = EFFECT_COUNT;
++            out[3] = 1; // setup persisted in flash
++            out[4] = host_os;
++            out[5] = host_os_forced;
++            return STATUS_OK;
++
++        case CMD_GET_EFFECTS: {
++            uint8_t first = args[1];
++            if (first > EFFECT_COUNT) return STATUS_BAD_ARGUMENT;
++            uint8_t count = MIN(EFFECTS_PER_REPORT, EFFECT_COUNT - first);
++            out[0]        = first;
++            out[1]        = count;
++            for (uint8_t i = 0; i < count; i++) {
++                out[2 + i] = effects[first + i].id;
++            }
++            return STATUS_OK;
++        }
++
++        case CMD_GET_STATE: {
++            hsv_t hsv = rgb_matrix_get_hsv();
++            out[0]    = (overlay.base_flags & BASE_ON) != 0;
++            out[1]    = effect_id_for_mode(rgb_matrix_get_mode());
++            out[2]    = hsv.h;
++            out[3]    = hsv.s;
++            out[4]    = hsv.v;
++            out[5]    = rgb_matrix_get_speed();
++            out[6]    = host_mode;
++            out[7]    = overlay_count();
++            out[8]    = dirty;
++            return STATUS_OK;
++        }
++
++        case CMD_SET_BASE: {
++            int16_t mode = mode_for_effect_id(args[2]);
++            if (mode < 0) return STATUS_BAD_ARGUMENT;
++            overlay.base_flags = (args[1] != 0 ? BASE_ON : 0) | (args[2] == HEATMAP_ON_BACKGROUND_ID ? BASE_HEATMAP_FLOOR : 0) |
++                                 (args[2] == HEATMAP_ON_OVERLAY_ID ? BASE_HEATMAP_OVERLAY : 0);
++            rgb_matrix_enable_noeeprom();
++            rgb_matrix_mode_noeeprom(mode);
++            rgb_matrix_sethsv_noeeprom(args[3], args[4], args[5]);
++            rgb_matrix_set_speed_noeeprom(args[6]);
++            dirty = true;
++            return STATUS_OK;
++        }
++
++        case CMD_GET_OVERLAY: {
++            uint8_t first = args[1];
++            if (first >= RGB_MATRIX_LED_COUNT) return STATUS_BAD_ARGUMENT;
++            uint8_t count = MIN(OVERLAY_PER_REPORT, RGB_MATRIX_LED_COUNT - first);
++            out[0]        = first;
++            out[1]        = count;
++            for (uint8_t i = 0; i < count; i++) {
++                out[2 + 4 * i] = overlay_has(first + i);
++                memcpy(&out[3 + 4 * i], overlay.rgb[first + i], 3);
++            }
++            return STATUS_OK;
++        }
++
++        case CMD_SET_OVERLAY: {
++            uint8_t first = args[1], count = args[2];
++            if (count > OVERLAY_PER_REPORT || first + count > RGB_MATRIX_LED_COUNT) return STATUS_BAD_ARGUMENT;
++            for (uint8_t i = 0; i < count; i++) {
++                const uint8_t *entry = &args[3 + 4 * i];
++                overlay_set(first + i, entry[0] & 1, &entry[1]);
++            }
++            dirty = true;
++            return STATUS_OK;
++        }
++
++        case CMD_CLEAR_OVERLAY:
++            overlay_clear(overlay.base_flags);
++            dirty = true;
++            return STATUS_OK;
++
++        case CMD_SET_INDICATORS: {
++            uint8_t count = args[1];
++            if (count > INDICATOR_COUNT) return STATUS_BAD_ARGUMENT;
++            for (uint8_t i = 0; i < count; i++) {
++                const uint8_t *entry = &args[2 + 5 * i];
++                if (entry[0] >= RGB_MATRIX_LED_COUNT || entry[4] > INDICATOR_BREATHING) return STATUS_BAD_ARGUMENT;
++            }
++            for (uint8_t i = 0; i < count; i++) {
++                const uint8_t *entry = &args[2 + 5 * i];
++                indicators[i]        = (indicator_t){.led = entry[0], .rgb = {entry[1], entry[2], entry[3]}, .mode = entry[4]};
++            }
++            indicator_count = count;
++            indicators_at   = timer_read32();
++            return STATUS_OK;
++        }
++
++        case CMD_SAVE:
++            overlay.checksum = overlay_checksum(&overlay);
++            eeconfig_update_user_datablock(&overlay, 0, sizeof(overlay));
++            eeconfig_update_rgb_matrix(&rgb_matrix_config);
++            dirty = false;
++            return STATUS_OK;
++
++#ifdef HOSTRGB_DEBUG
++        case 0x7E:
++            return handle_debug(args, out);
++#endif
++        default:
++            return STATUS_UNKNOWN_COMMAND;
++    }
++}
++
++void raw_hid_receive(uint8_t *data, uint8_t length) {
++    data[1] = handle_command(data, length);
++    raw_hid_send(data, length);
++}
++
++static inline uint8_t scale(uint8_t channel, uint8_t value) {
++    return (uint16_t)channel * value / 255;
++}
++
++// Effect 15: QMK's heat colours, saturated and at full brightness, over the base colour.
++static void paint_heatmap_on_background(uint8_t led_min, uint8_t led_max) {
++    const hsv_t base       = rgb_matrix_get_hsv();
++    const rgb_t background = hsv_to_rgb(base);
++    for (uint8_t row = 0; row < MATRIX_ROWS; row++) {
++        for (uint8_t col = 0; col < MATRIX_COLS; col++) {
++            uint8_t led = g_led_config.matrix_co[row][col];
++            if (led == NO_LED || led < led_min || led >= led_max || overlay_has(led)) continue;
++            uint8_t heat = g_rgb_frame_buffer[row][col];
++            rgb_t   hot  = hsv_to_rgb((hsv_t){170 - qsub8(heat, 85), 255, scale8((qadd8(170, heat) - 170) * 3, RGB_MATRIX_MAXIMUM_BRIGHTNESS)});
++            rgb_matrix_set_color(led, MAX(hot.r, background.r), MAX(hot.g, background.g), MAX(hot.b, background.b));
++        }
++    }
++}
++
++// Effect 16: each key shows its custom colour (or the base colour) at the base brightness; typing blends
++// in the base hue at full brightness, then whitens it as the key gets hotter.
++static void paint_heatmap_on_overlay(uint8_t led_min, uint8_t led_max) {
++    const hsv_t   base       = rgb_matrix_get_hsv();
++    const rgb_t   background = hsv_to_rgb(base);
++    const uint8_t value      = base.v;
++    for (uint8_t row = 0; row < MATRIX_ROWS; row++) {
++        for (uint8_t col = 0; col < MATRIX_COLS; col++) {
++            uint8_t led = g_led_config.matrix_co[row][col];
++            if (led == NO_LED || led < led_min || led >= led_max) continue;
++            rgb_t bg = background;
++            if (overlay_has(led)) {
++                bg = (rgb_t){.r = scale(overlay.rgb[led][0], value), .g = scale(overlay.rgb[led][1], value), .b = scale(overlay.rgb[led][2], value)};
++            }
++            uint8_t heat   = g_rgb_frame_buffer[row][col];
++            uint8_t amount = (qadd8(170, heat) - 170) * 3;                        // 0..255 over heat 0..85
++            uint8_t white  = qsub8(heat, 85) * 3 / 2;                            // 0..255 over heat 85..255
++            rgb_t   hot    = hsv_to_rgb((hsv_t){base.h, 255 - white, RGB_MATRIX_MAXIMUM_BRIGHTNESS});
++            rgb_matrix_set_color(led, blend8(bg.r, hot.r, amount), blend8(bg.g, hot.g, amount), blend8(bg.b, hot.b, amount));
++        }
++    }
++}
++
++void hostrgb_agent_key(uint8_t slot) {
++    uint8_t report[32] = {EVENT_AGENT_KEY, EVENT_MARKER, slot};
++    raw_hid_send(report, sizeof(report));
++}
++
++// Agent indicators, above everything. Breathing goes from 30 % to 100 % over ~2 s.
++static void paint_indicators(uint8_t led_min, uint8_t led_max) {
++    if (indicator_count && timer_elapsed32(indicators_at) > INDICATOR_TIMEOUT_MS) indicator_count = 0; // host gone
++    const uint8_t breath = 77 + scale8(sin8(timer_read() / 8), 178);
++    for (uint8_t i = 0; i < indicator_count; i++) {
++        const indicator_t *indicator = &indicators[i];
++        if (indicator->led < led_min || indicator->led >= led_max) continue;
++        const uint8_t level = indicator->mode == INDICATOR_BREATHING ? breath : 255;
++        rgb_matrix_set_color(indicator->led, scale8(indicator->rgb[0], level), scale8(indicator->rgb[1], level), scale8(indicator->rgb[2], level));
++    }
++}
++
++static void paint_layers(uint8_t led_min, uint8_t led_max) {
++    if (host_mode) {
++        for (uint8_t led = led_min; led < led_max; led++) {
++            rgb_matrix_set_color(led, host_colors[led][0], host_colors[led][1], host_colors[led][2]);
++        }
++        return;
++    }
++    if ((overlay.base_flags & BASE_ON) && (overlay.base_flags & BASE_HEATMAP_FLOOR) && rgb_matrix_get_mode() == RGB_MATRIX_TYPING_HEATMAP) {
++        paint_heatmap_on_background(led_min, led_max);
++    }
++    if ((overlay.base_flags & BASE_ON) && (overlay.base_flags & BASE_HEATMAP_OVERLAY) && rgb_matrix_get_mode() == RGB_MATRIX_TYPING_HEATMAP) {
++        paint_heatmap_on_overlay(led_min, led_max);
++        return;
++    }
++    const uint8_t value = rgb_matrix_get_val();
++    for (uint8_t led = led_min; led < led_max; led++) {
++        if (overlay_has(led)) {
++            rgb_matrix_set_color(led, scale(overlay.rgb[led][0], value), scale(overlay.rgb[led][1], value), scale(overlay.rgb[led][2], value));
++        } else if (!(overlay.base_flags & BASE_ON)) {
++            rgb_matrix_set_color(led, 0, 0, 0);
++        }
++    }
++}
++
++bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
++    paint_layers(led_min, led_max);
++    paint_indicators(led_min, led_max);
++    paint_os(led_min, led_max);
++    return false;
++}
+diff --git a/keyboards/ducky/one2sf/1967st/iso/keymaps/hostrgb/hostrgb_protocol.h b/keyboards/ducky/one2sf/1967st/iso/keymaps/hostrgb/hostrgb_protocol.h
+new file mode 100644
+index 0000000000..df064619d0
+--- /dev/null
++++ b/keyboards/ducky/one2sf/1967st/iso/keymaps/hostrgb/hostrgb_protocol.h
+@@ -0,0 +1,18 @@
++// Copyright 2026 Akkamir
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++#pragma once
++
++// Loads the saved overlay; call from keyboard_post_init_user.
++void hostrgb_init(void);
++
++// Writes an empty overlay; call from eeconfig_init_user (first boot or EEPROM reset).
++void hostrgb_reset_storage(void);
++
++// Tells the host that the agent key `slot` (0 = Delete, 1 = Page Up, 2 = Page Down) was pressed with Fn.
++void hostrgb_agent_key(uint8_t slot);
++
++enum hostrgb_os { HOSTRGB_OS_UNKNOWN = 0, HOSTRGB_OS_MAC = 1, HOSTRGB_OS_OTHER = 2 };
++
++// Records the system in use and shows it on Esc for 2 s: white for a Mac, blue otherwise.
++void hostrgb_show_os(uint8_t os, bool forced);
+diff --git a/keyboards/ducky/one2sf/1967st/iso/keymaps/hostrgb/keymap.c b/keyboards/ducky/one2sf/1967st/iso/keymaps/hostrgb/keymap.c
+new file mode 100644
+index 0000000000..e2b7b8e6de
+--- /dev/null
++++ b/keyboards/ducky/one2sf/1967st/iso/keymaps/hostrgb/keymap.c
+@@ -0,0 +1,115 @@
++// Copyright 2019 /u/KeepItUnder
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++#include QMK_KEYBOARD_H
++#include "hostrgb_protocol.h"
++
++enum Layer {
++    _QWERTY,
++    _FUNCTION,
++    _COLOUR
++};
++
++// Fn + Delete / Page Up / Page Down: show the Claude Code session of that agent indicator.
++enum custom_keycodes {
++    AGENT_1 = SAFE_RANGE,
++    AGENT_2,
++    AGENT_3,
++    OS_FORCE_MAC, // until the keyboard is unplugged
++    OS_FORCE_WIN,
++};
++
++const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
++
++    [_QWERTY] = LAYOUT(
++        QK_GESC, KC_1,    KC_2,    KC_3,    KC_4,    KC_5,    KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_MINS, KC_EQL,  KC_BSPC, KC_DEL,
++        KC_TAB,  KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,    KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    KC_LBRC, KC_RBRC,          KC_PGUP,
++        KC_CAPS, KC_A,    KC_S,    KC_D,    KC_F,    KC_G,    KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN, KC_QUOT, KC_NUHS, KC_ENT,  KC_PGDN,
++        KC_LSFT, KC_NUBS, KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,    KC_N,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH, KC_RSFT, KC_UP,
++        KC_LCTL, KC_LGUI, KC_LALT,                            KC_SPC,                    KC_RALT, MO(1),   KC_RCTL, KC_LEFT, KC_DOWN, KC_RGHT
++    ),
++
++    [_FUNCTION] = LAYOUT(
++        KC_GRV,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,   KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F11,  KC_F12,  KC_DEL,  AGENT_1,
++        _______, MS_BTN1, MS_UP,   MS_BTN2, MS_WHLU, OS_FORCE_MAC, KC_INS,  _______, KC_UP,   KC_PAUS, KC_PGUP, KC_HOME, KC_PSCR,          AGENT_2,
++        _______, MS_LEFT, MS_DOWN, MS_RGHT, MS_WHLD, OS_FORCE_WIN, KC_SCRL, KC_LEFT, KC_DOWN, KC_RGHT, KC_PGDN, KC_END,  _______, _______, AGENT_3,
++        _______, _______, RM_TOGG, RM_NEXT, RM_HUEU, RM_HUED, RM_SATU, RM_SATD, KC_MUTE, KC_VOLD, KC_VOLU, _______, _______, _______,
++        _______, _______, _______,                            QK_BOOT,                   MO(2),   _______, _______, _______, _______, _______
++    ),
++
++    [_COLOUR] = LAYOUT(
++        _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,
++        _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          _______,
++        _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,
++        _______, _______, RM_TOGG, RM_NEXT, RM_HUEU, RM_HUED, RM_SATU, RM_SATD, _______, _______, _______, _______, _______, _______,
++        _______, _______, _______,                            _______,                   _______, _______, _______, _______, _______, _______
++    ),
++
++};
++
++// Alt + Esc types the grave key ("@" on a French Mac layout), like the stock Ducky firmware.
++const key_override_t alt_esc_grave = ko_make_basic(MOD_MASK_ALT, QK_GESC, KC_GRV);
++
++// On a Mac, right Alt types the symbols of the Swiss French *Windows* layout: the combination is replaced by the one
++// the Swiss French Mac layout uses. #, | and the euro sign are on the same keys on both. Left Alt stays Option.
++static bool mac_mode;
++
++#define SWISS(trigger_key, mac_keys)                                             \
++    {                                                                            \
++        .trigger = (trigger_key), .trigger_mods = MOD_BIT(KC_RALT),              \
++        .layers = (1 << _QWERTY),                                                \
++        .negative_mod_mask = MOD_MASK_CTRL | MOD_MASK_SHIFT | MOD_MASK_GUI,      \
++        .suppressed_mods = MOD_BIT(KC_RALT), .replacement = (mac_keys),          \
++        .options = ko_options_default, .enabled = &mac_mode                      \
++    }
++
++static const key_override_t swiss_at      = SWISS(KC_2, LALT(KC_G));          // @
++static const key_override_t swiss_lbrc    = SWISS(KC_LBRC, LALT(KC_5));       // [
++static const key_override_t swiss_rbrc    = SWISS(KC_RBRC, LALT(KC_6));       // ]
++static const key_override_t swiss_lcbr    = SWISS(KC_QUOT, LALT(KC_8));       // {
++static const key_override_t swiss_rcbr    = SWISS(KC_NUHS, LALT(KC_9));       // }
++static const key_override_t swiss_bslash  = SWISS(KC_NUBS, LALT(LSFT(KC_7))); // backslash
++static const key_override_t swiss_tilde   = SWISS(KC_EQL, LALT(KC_N));        // ~ (dead key on both)
++static const key_override_t swiss_acute   = SWISS(KC_MINS, LALT(KC_EQL));     // acute accent (dead key on both)
++static const key_override_t swiss_not     = SWISS(KC_6, LALT(KC_L));          // not sign
++static const key_override_t swiss_cent    = SWISS(KC_8, LALT(KC_SCLN));       // cent sign
++
++const key_override_t *key_overrides[] = {
++    &alt_esc_grave, &swiss_at,     &swiss_lbrc,  &swiss_rbrc, &swiss_lcbr, &swiss_rcbr,
++    &swiss_bslash,  &swiss_tilde,  &swiss_acute, &swiss_not,  &swiss_cent,
++};
++
++static bool os_forced;
++
++static void set_mac_mode(bool mac) {
++    mac_mode = mac;
++    hostrgb_show_os(mac ? HOSTRGB_OS_MAC : HOSTRGB_OS_OTHER, os_forced);
++}
++
++bool process_detected_host_os_user(os_variant_t detected_os) {
++    if (!os_forced && detected_os != OS_UNSURE) set_mac_mode(detected_os == OS_MACOS || detected_os == OS_IOS);
++    return true;
++}
++
++bool process_record_user(uint16_t keycode, keyrecord_t *record) {
++    if (keycode >= AGENT_1 && keycode <= AGENT_3) {
++        if (record->event.pressed) hostrgb_agent_key(keycode - AGENT_1);
++        return false;
++    }
++    if (keycode == OS_FORCE_MAC || keycode == OS_FORCE_WIN) {
++        if (record->event.pressed) {
++            os_forced = true;
++            set_mac_mode(keycode == OS_FORCE_MAC);
++        }
++        return false;
++    }
++    return true;
++}
++
++void keyboard_post_init_user(void) {
++    hostrgb_init();
++}
++
++void eeconfig_init_user(void) {
++    hostrgb_reset_storage();
++}
+diff --git a/keyboards/ducky/one2sf/1967st/iso/keymaps/hostrgb/rules.mk b/keyboards/ducky/one2sf/1967st/iso/keymaps/hostrgb/rules.mk
+new file mode 100644
+index 0000000000..72a2909b13
+--- /dev/null
++++ b/keyboards/ducky/one2sf/1967st/iso/keymaps/hostrgb/rules.mk
+@@ -0,0 +1,7 @@
++RAW_ENABLE = yes
++KEYBOARD_SHARED_EP = yes # NUC123 (AN) exposes only 2 endpoints: keyboard shares one so raw HID gets the other
++KEY_OVERRIDE_ENABLE = yes
++SRC += hostrgb_protocol.c
++EEPROM_DRIVER = wear_leveling
++WEAR_LEVELING_DRIVER = embedded_flash
++OS_DETECTION_ENABLE = yes
+diff --git a/keyboards/ducky/one2sf/1967st/mbi5043.c b/keyboards/ducky/one2sf/1967st/mbi5043.c
+new file mode 100644
+index 0000000000..f3732f6d34
+--- /dev/null
++++ b/keyboards/ducky/one2sf/1967st/mbi5043.c
+@@ -0,0 +1,202 @@
++// Copyright 2026 Akkamir
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++/*
++ * Custom RGB matrix driver for the Ducky One 2 SF (DKON1967ST).
++ *
++ * Hardware, as recovered from the stock Ducky V1.12 firmware:
++ *   - three MBI5043GP 16-channel drivers, one per colour, sharing DCLK (PD4) and LE (PD3);
++ *     serial data in on PB14 (red), PB13 (green), PB12 (blue);
++ *   - GCLK: PWM0 on PA12 at 2 MHz;
++ *   - five multiplexed LED rows switched high on PC4, PC5, PB3, PB2, PD8;
++ *   - PD5 gates LED power, active low;
++ *   - LED (row, col) matches the switch matrix (row, col), 15 columns per row.
++ *
++ * Rows are refreshed from TIMER1 (see mcuconf.h for why not TIMER0).
++ *
++ * The refresh sequence mirrors the stock firmware: per column, 16 bits MSB first with LE held
++ * high over the last DCLK edge (data latch), then 2 idle DCLKs and LE high over 3 DCLKs
++ * (global latch), then the next row is switched on.
++ *
++ * mbi5043_fade_in() brings published frames up from black over a duration (used when the host
++ * mode hands the LEDs back to the effects, so the lighting does not snap on).
++ */
++
++#include "quantum.h"
++
++#ifdef RGB_MATRIX_ENABLE
++
++#    define LED_ROWS 5
++#    define LED_COLS 15
++
++#    ifndef MBI5043_REFRESH_INTERVAL_US
++#        define MBI5043_REFRESH_INTERVAL_US 512 // one row slot = 1024 GCLK cycles at 2 MHz
++#    endif
++
++static uint16_t        framebuffer[LED_ROWS][LED_COLS][3]; // streamed by the row refresh interrupt
++static uint16_t        pending[LED_ROWS][LED_COLS][3];     // written by rgb_matrix, published on flush
++static uint8_t         led_row[RGB_MATRIX_LED_COUNT];
++static uint8_t         led_col[RGB_MATRIX_LED_COUNT];
++static volatile uint8_t current_row;
++static bool             fading;
++static uint16_t         fade_start;
++static uint16_t         fade_duration;
++
++static inline void row_write(uint8_t row, uint32_t level) {
++    switch (row) {
++        case 0: PC4 = level; break;
++        case 1: PC5 = level; break;
++        case 2: PB3 = level; break;
++        case 3: PB2 = level; break;
++        case 4: PD8 = level; break;
++    }
++}
++
++#    define DCLK_PULSE() \
++        do {             \
++            PD4 = 1;     \
++            PD4 = 0;     \
++        } while (0)
++
++static void refresh_row(GPTDriver *gptp) {
++    (void)gptp;
++
++    row_write(current_row, 0);
++    current_row = (current_row + 1) % LED_ROWS;
++
++    for (uint8_t col = 0; col < LED_COLS; col++) {
++        const uint16_t r = framebuffer[current_row][col][0];
++        const uint16_t g = framebuffer[current_row][col][1];
++        const uint16_t b = framebuffer[current_row][col][2];
++
++        for (uint16_t mask = 0x8000; mask >= 2; mask >>= 1) {
++            PB14 = (r & mask) != 0;
++            PB13 = (g & mask) != 0;
++            PB12 = (b & mask) != 0;
++            DCLK_PULSE();
++        }
++        PD3  = 1; // data latch
++        PB14 = r & 1;
++        PB13 = g & 1;
++        PB12 = b & 1;
++        DCLK_PULSE();
++        PD3 = 0;
++    }
++
++    DCLK_PULSE();
++    DCLK_PULSE();
++    PD3 = 1; // global latch
++    DCLK_PULSE();
++    DCLK_PULSE();
++    DCLK_PULSE();
++    PD3 = 0;
++
++    row_write(current_row, 1);
++}
++
++static const PWMConfig gclk_config = {
++    .frequency = 18000000, // driver prescaler is HCLK / frequency, applied as divider + 1: 72 MHz / 5 = 14.4 MHz
++    .period    = 7,        // 14.4 MHz / 7 ~= 2.06 MHz
++    .callback  = NULL,
++    .channels =
++        {
++            {PWM_OUTPUT_ACTIVE_HIGH, NULL, NUC123_PWM_CH0_PIN_PA12},
++            {PWM_OUTPUT_DISABLED, NULL, NUC123_PWM_CH1_PIN_NONE},
++            {PWM_OUTPUT_DISABLED, NULL, NUC123_PWM_CH2_PIN_NONE},
++            {PWM_OUTPUT_DISABLED, NULL, NUC123_PWM_CH3_PIN_NONE},
++        },
++};
++
++static const GPTConfig refresh_config = {
++    .frequency = 1000000,
++    .callback  = refresh_row,
++};
++
++static inline uint16_t gamma16(uint8_t v) {
++    return (uint16_t)((uint32_t)v * v + ((uint32_t)v * v >> 8)); // 255 -> 65279
++}
++
++static void mbi5043_init(void) {
++    PD5 = 1; // LED power off while configuring
++    palSetLineMode(D5, PAL_MODE_OUTPUT_PUSHPULL);
++
++    const pin_t outputs[] = {B14, B13, B12, D4, D3, C4, C5, B3, B2, D8};
++    for (uint8_t i = 0; i < ARRAY_SIZE(outputs); i++) {
++        palClearLine(outputs[i]);
++        palSetLineMode(outputs[i], PAL_MODE_OUTPUT_PUSHPULL);
++    }
++
++    for (uint8_t row = 0; row < LED_ROWS; row++) {
++        for (uint8_t col = 0; col < LED_COLS; col++) {
++            uint8_t index = g_led_config.matrix_co[row][col];
++            if (index < RGB_MATRIX_LED_COUNT) {
++                led_row[index] = row;
++                led_col[index] = col;
++            }
++        }
++    }
++    memset(framebuffer, 0, sizeof(framebuffer));
++    memset(pending, 0, sizeof(pending));
++
++    pwmStart(&PWMD1, &gclk_config);
++    pwmEnableChannel(&PWMD1, 0, gclk_config.period / 2);
++
++    gptStart(&GPTD1, &refresh_config);
++    gptStartContinuous(&GPTD1, MBI5043_REFRESH_INTERVAL_US);
++
++    PD5 = 0; // LED power on
++}
++
++static void mbi5043_set_color(int index, uint8_t r, uint8_t g, uint8_t b) {
++    if (index < 0 || index >= RGB_MATRIX_LED_COUNT) return;
++    uint16_t *px = pending[led_row[index]][led_col[index]];
++    px[0]        = gamma16(r);
++    px[1]        = gamma16(g);
++    px[2]        = gamma16(b);
++}
++
++static void mbi5043_set_color_all(uint8_t r, uint8_t g, uint8_t b) {
++    for (int i = 0; i < RGB_MATRIX_LED_COUNT; i++) {
++        mbi5043_set_color(i, r, g, b);
++    }
++}
++
++void mbi5043_fade_in(uint16_t duration_ms) {
++    fade_start    = timer_read();
++    fade_duration = duration_ms;
++    fading        = duration_ms > 0;
++}
++
++static void mbi5043_flush(void) {
++    // rgb_matrix renders effects over several passes and applies indicators last, so only a
++    // finished frame may reach the LEDs.
++    uint32_t scale = 0;
++    if (fading) {
++        uint16_t elapsed = timer_elapsed(fade_start);
++        if (elapsed >= fade_duration) {
++            fading = false;
++        } else {
++            scale = gamma16((uint32_t)elapsed * 255 / fade_duration); // perceptually even ramp
++        }
++    }
++    osalSysLock();
++    if (fading) {
++        uint16_t *dst = &framebuffer[0][0][0];
++        uint16_t *src = &pending[0][0][0];
++        for (uint16_t i = 0; i < LED_ROWS * LED_COLS * 3; i++) {
++            dst[i] = (uint32_t)src[i] * scale >> 16;
++        }
++    } else {
++        memcpy(framebuffer, pending, sizeof(framebuffer));
++    }
++    osalSysUnlock();
++}
++
++const rgb_matrix_driver_t rgb_matrix_driver = {
++    .init          = mbi5043_init,
++    .flush         = mbi5043_flush,
++    .set_color     = mbi5043_set_color,
++    .set_color_all = mbi5043_set_color_all,
++};
++
++#endif
+diff --git a/keyboards/ducky/one2sf/1967st/mcuconf.h b/keyboards/ducky/one2sf/1967st/mcuconf.h
+index e8975cf13f..271fb86bb5 100644
+--- a/keyboards/ducky/one2sf/1967st/mcuconf.h
++++ b/keyboards/ducky/one2sf/1967st/mcuconf.h
+@@ -46,6 +46,12 @@
+ #define NUC123_SERIAL_USE_UART0 FALSE
+ #define NUC123_SERIAL_CLKSRC NUC123_SERIAL_CLKSRC_HSI
+ 
++#define NUC123_PWM_USE_PWM1 TRUE
++// LED row refresh. Not TIMER0: the NUC123 EFL driver clears APBCLK bit 2 (TMR0_EN) when it stops,
++// using the AHBCLK ISP_EN mask on the wrong register, which would freeze the LEDs after every save.
++#define NUC123_GPT_USE_TIMER1 TRUE
++#define NUC123_EFL_ACCESS_APROM TRUE // LDROM and CONFIG stay inaccessible: the bootloader cannot be touched
++
+ #define NUC123_MCUCONF
+ 
+ #endif /* _MCUCONF_H_ */
+diff --git a/keyboards/ducky/one2sf/1967st/rules.mk b/keyboards/ducky/one2sf/1967st/rules.mk
+index 1ff38c97eb..c673d3556e 100644
+--- a/keyboards/ducky/one2sf/1967st/rules.mk
++++ b/keyboards/ducky/one2sf/1967st/rules.mk
+@@ -18,3 +18,5 @@ ARMV = 6
+ 
+ # Needs elevated access to 0416:3f00 on Linux
+ PROGRAM_CMD = nu-isp-cli flash $(BUILD_DIR)/$(TARGET).bin
++
++SRC += mbi5043.c
