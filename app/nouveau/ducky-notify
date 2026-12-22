@@ -1,3 +1,7 @@
 #!/bin/sh
 # Lance une alerte lumineuse. Exemple : ./ducky-notify --color ff0000 --pattern sos --repeats 1
-exec "$HOME/Applications/Ducky RGB.app/Contents/MacOS/ducky-agent-hook" alert "$@"
+for APP in "/Applications/Ducky RGB.app" "$HOME/Applications/Ducky RGB.app"; do
+    [ -x "$APP/Contents/MacOS/ducky-agent-hook" ] && exec "$APP/Contents/MacOS/ducky-agent-hook" alert "$@"
+done
+echo "Ducky RGB.app introuvable dans Applications." >&2
+exit 1

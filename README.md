@@ -48,7 +48,7 @@ Sur un clavier réglé en **suisse français** des deux côtés, AltGr suit les 
 
 Le système est détecté au branchement : Échap s'allume 2 secondes, en blanc sur Mac, en bleu sinon. **Fn + T** force le mode Mac et **Fn + G** le mode Windows, jusqu'au débranchement.
 
-**État : compilé, pas encore testé sur un clavier.**
+**État : flashé sur un DKON1967ST ISO. @ vérifié sur Mac et sur Windows.**
 
 ### Flasher
 
